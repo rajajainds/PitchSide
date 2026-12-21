@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --kb-bg: #f6f8fb;
+  --kb-surface: #eaf2fa;
+  --kb-card: #ffffff;
+  --kb-primary: #0f4c81;
+  --kb-primary-hover: #0b3a63;
+  --kb-btn: #0f4c81;
+  --kb-btn-hover: #0b3a63;
+  --kb-secondary: #00a878;
+  --kb-text: #0d1b2a;
+  --kb-muted: #55667a;
+  --kb-border: #d9e2ec;
+}
+
+.dark {
+  color-scheme: dark;
+  --kb-bg: #090d16;
+  --kb-surface: #1b2436;
+  --kb-card: #111827;
+  --kb-primary: #22d3ee;
+  --kb-primary-hover: #67e8f9;
+  --kb-btn: #0e7490;
+  --kb-btn-hover: #0891b2;
+  --kb-secondary: #10b981;
+  --kb-text: #f9fafb;
+  --kb-muted: #9ca3af;
+  --kb-border: #263145;
+}
+
+@theme inline {
+  --color-kb-bg: var(--kb-bg);
+  --color-kb-surface: var(--kb-surface);
+  --color-kb-card: var(--kb-card);
+  --color-kb-primary: var(--kb-primary);
+  --color-kb-primary-hover: var(--kb-primary-hover);
+  --color-kb-btn: var(--kb-btn);
+  --color-kb-btn-hover: var(--kb-btn-hover);
+  --color-kb-secondary: var(--kb-secondary);
+  --color-kb-text: var(--kb-text);
+  --color-kb-muted: var(--kb-muted);
+  --color-kb-border: var(--kb-border);
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  background-color: var(--kb-bg);
+  color: var(--kb-text);
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+/* Clear keyboard focus rings everywhere */
+:focus-visible {
+  outline: 2px solid var(--kb-primary);
+  outline-offset: 2px;
+}
+
+/* Honour reduced motion preferences (FR-UI-5) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.safe-pb {
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
