@@ -78,10 +78,10 @@ This repo includes [`render.yaml`](render.yaml) so you can deploy via **Blueprin
 ---
 
 ### Step 4: Deploy Frontend on Vercel
-This repo includes [`vercel.json`](vercel.json) configured to build `frontend` from the repository root so TypeScript can resolve `backend/src/contract.ts`.
+This repo includes [`frontend/vercel.json`](frontend/vercel.json) for static export deployment.
 
 1. Sign in at [vercel.com](https://vercel.com) → **Add New… → Project** → import your GitHub repository.
-2. Keep **Root Directory** at the repository root (`.`) — [`vercel.json`](vercel.json) automatically runs `cd frontend && npm ci`, `cd frontend && npm run build`, and serves `frontend/out`.
+2. Set **Root Directory** to **`frontend`** (leave Build & Output overrides OFF so [`frontend/vercel.json`](frontend/vercel.json) runs `npm ci`, `npm run build`, and serves `out`). Ensure **"Include source files outside the Root Directory in the Build Step"** stays enabled in Vercel project settings so `frontend` can read `backend/src/contract.ts`.
 3. Add **Environment Variables** in Vercel:
 
    | Variable | Value |
