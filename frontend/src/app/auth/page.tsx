@@ -407,7 +407,10 @@ export default function AuthPage() {
 
           <p className="mt-6 text-xs text-kb-muted">
             New accounts start as fans. Anonymous viewers can still follow the live scoreboard and
-            ball feed without signing in.
+            ball feed without signing in.{' '}
+            <Link href="/privacy" className="font-semibold text-kb-primary hover:underline">
+              Privacy Policy
+            </Link>
           </p>
         </div>
       </main>

@@ -316,7 +316,13 @@ export function HomeDashboard() {
       </main>
 
       <footer className="border-t border-kb-border bg-kb-surface/40 py-5 text-center text-xs text-kb-muted">
-        PitchSide · Real cricket data powered by Sportmonks API v2.0
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 sm:px-6 lg:px-8">
+          <span>PitchSide · Real cricket data powered by Sportmonks API v2.0</span>
+          <span aria-hidden="true">·</span>
+          <Link href="/privacy" className="font-semibold text-kb-primary hover:underline">
+            Privacy Policy
+          </Link>
+        </div>
       </footer>
     </div>
   )
