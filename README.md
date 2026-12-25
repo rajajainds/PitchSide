@@ -78,28 +78,42 @@ This repo includes [`render.yaml`](render.yaml) so you can deploy via **Blueprin
 ---
 
 ### Step 4: Deploy Frontend on Vercel
-This repo includes [`frontend/vercel.json`](frontend/vercel.json) for static export deployment.
+This repo includes [`frontend/vercel.json`](frontend/vercel.json) (`"framework": null`, `npm ci`, `npm run build`, `outputDirectory: "out"`, `cleanUrls: true`) for static export deployment.
 
 1. Sign in at [vercel.com](https://vercel.com) → **Add New… → Project** → import your GitHub repository.
-2. Set **Root Directory** to **`frontend`** (leave Build & Output overrides OFF so [`frontend/vercel.json`](frontend/vercel.json) runs `npm ci`, `npm run build`, and serves `out`). Ensure **"Include source files outside the Root Directory in the Build Step"** stays enabled in Vercel project settings so `frontend` can read `backend/src/contract.ts`.
-3. Add **Environment Variables** in Vercel:
+2. Set **Root Directory** to **`frontend`** (ensure **"Include source files outside the Root Directory in the Build Step"** stays enabled in Vercel **Project Settings → General** so `frontend` can read `backend/src/contract.ts`).
+3. Leave overrides OFF to use [`frontend/vercel.json`](frontend/vercel.json), or set manually under **Build and Deployment**:
+   - **Framework Preset:** `Other` *(prevents Vercel's Next.js adapter from expecting `.next/routes-manifest.json`)*
+   - **Install Command:** `npm ci`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `out`
+4. Add **Environment Variables** in Vercel:
 
    | Variable | Value |
    | :--- | :--- |
    | `NEXT_PUBLIC_API_URL` | `https://pitchside-api.onrender.com` *(your Render URL, no trailing `/`)* |
    | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | *(same Google Web Client ID used on Render)* |
 
-4. Click **Deploy** and copy your Vercel production URL (e.g. `https://pitchside.vercel.app`).
-5. **Update Render `CORS_ORIGIN`:** Go back to **Render → Environment** and set `CORS_ORIGIN` to your exact Vercel URL (`https://pitchside.vercel.app`), then save to trigger a quick redeploy.
+5. Click **Deploy** and copy your Vercel production URL (e.g. `https://pitchside.vercel.app`).
+6. **Update Render `CORS_ORIGIN`:** Go back to **Render → Environment** and set `CORS_ORIGIN` to your exact Vercel URL (`https://pitchside.vercel.app`), then save to trigger a quick redeploy. *(Leaving `CORS_ORIGIN` blank during initial setup temporarily permits requests; set it to your exact Vercel URL once deployed.)*
 
 ---
 
-### Step 5: Configure Google OAuth in Google Cloud Console
-PitchSide uses Google Identity Services (ID token button) in the browser and verifies tokens server-side with Google JWKS.
+### Step 5: Configure Google OAuth & Privacy Policy in Google Cloud Console
+PitchSide uses Google Identity Services (client-side ID token button) in the browser and verifies the token's `audience` against Google JWKS on the backend. Because Google runs the sign-in flow inside the user's browser on Vercel, **Authorized JavaScript origins** must list your **Vercel frontend URL** (not your Render backend URL).
 
-1. Open [Google Cloud Console](https://console.cloud.google.com/) → **Google Auth Platform / APIs & Services**:
-   - **Audience / OAuth consent screen:** Set User Type to **External** and click **Publish App** (if kept in *Testing*, only manually listed test emails can sign in).
-2. Go to **Clients / Credentials → Create OAuth client ID**:
+1. Open [Google Cloud Console](https://console.cloud.google.com/) → **Google Auth Platform**:
+   - **Branding:**
+     - **App name:** `PitchSide`
+     - **User support email:** your email (e.g. `rajajainds@gmail.com`)
+     - **Application home page:** `https://pitchside.vercel.app`
+     - **Application privacy policy link:** `https://pitchside.vercel.app/privacy` *(served by [`frontend/src/app/privacy/page.tsx`](frontend/src/app/privacy/page.tsx) and linked from both `/` and `/auth`)*
+     - **Authorized domains:** `vercel.app`
+     - **Developer contact email:** your email
+   - **Audience:**
+     - Switch User Type from *Internal* to **External** (**Make External**) so regular `@gmail.com` accounts do not hit `Error 403: org_internal`.
+     - Click **Publish App** so any Google user can sign in (otherwise only manually added *Test users* can log in).
+2. Go to **Clients → Create OAuth client ID** (or edit your existing Web client):
    - **Application type:** `Web application`
    - **Authorized JavaScript origins** *(exact origins, no trailing `/`):*
      - `https://pitchside.vercel.app` *(your Vercel URL)*
@@ -110,11 +124,15 @@ PitchSide uses Google Identity Services (ID token button) in the browser and ver
 
 ---
 
-### Security Checklist Before Public Launch
+### Privacy Policy, Data Stored & Security Checklist
+- **Privacy Policy (`/privacy`):** [`frontend/src/app/privacy/page.tsx`](frontend/src/app/privacy/page.tsx) documents the exact data PitchSide collects and stores:
+  - **PostgreSQL (`backend/src/db/schema.sql`):** `users` (email, display name, salted `scrypt` hash, `fan`/`admin` role), `matches`, `balls`, `overs`, `predictions`, and `chat_messages`.
+  - **Browser storage:** 7-day session JWT (`pitchside_auth`) and theme preference (`pitchside_theme`).
+  - **Data removal:** Account/chat deletion requests can be handled directly via Neon SQL Editor (`users`, `predictions`, `chat_messages`).
 - **Never commit `.env` or `.env.local`** — both are in `.gitignore`.
 - **Keep `SPORTMONKS_API_KEY` backend-only** — never expose it in `frontend/` or `NEXT_PUBLIC_*`.
 - **Set a strict `CORS_ORIGIN` on Render** — match your exact Vercel URL (comma-separated if you also attach a custom domain).
-- **Review `AUTH_FALLBACK_OTP`:** The Email + OTP fallback code is intended for demo/testing when someone doesn't use Google Sign-In. Before opening to real public users, either wire a real email/OTP provider (e.g. Resend) or set `AUTH_FALLBACK_OTP` to a long private secret.
+- **Review `AUTH_FALLBACK_OTP`:** The Email + OTP fallback code (`123456789` by default) is intended for demo/portfolio testing when someone doesn't use Google Sign-In. Before opening to general public users, wire a real email/OTP provider or set `AUTH_FALLBACK_OTP` to a private secret on Render.
 
 ---
 
