@@ -195,8 +195,3 @@ npm.cmd --prefix frontend run test
 - `POST /api/matches/:id/predictions`, `POST /api/matches/:id/chat`, `POST /api/matches/:id/ask` — Active while a real match is live (`409 MATCH_NOT_LIVE` otherwise)
 - `POST /api/matches/:id/simulate` — Admin-only endpoint (`403` for non-admin)
 - `WS /ws?matchId=demo&since=<lastSeq>` — Real-time updates with replay buffer
-
----
-
-## Alternative: Self-Host with Docker + Postgres (VM)
-If you ever prefer single-VM Docker hosting, [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml), [`Caddyfile`](Caddyfile), and [`scripts/gce-deploy.sh`](scripts/gce-deploy.sh) are also included. Copy [`.env.example`](.env.example) to `.env`, set `DOMAIN`, `CORS_ORIGIN`, `POSTGRES_PASSWORD`, `JWT_SECRET`, `SPORTMONKS_API_KEY`, and `GOOGLE_CLIENT_ID`, then run `docker compose up -d --build`.

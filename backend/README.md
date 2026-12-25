@@ -4,10 +4,9 @@ This Fastify service implements the API and WebSocket contract in `backend/src/c
 
 ## Run locally
 
-1. Start PostgreSQL from the repository root with `docker compose up -d db`.
-2. Copy `.env.example` to `.env` and set a private `JWT_SECRET` and `ADMIN_PASSWORD` (at least 12 characters). Keep `.env` out of git.
-3. From `backend/`, run `npm ci`, `npm run seed:admin`, then `npm run dev`.
-4. `GET http://localhost:4000/api/health` should return `{"status":"ok"}`. The health route does not call PostgreSQL.
+1. Copy `.env.example` to `.env`, set `USE_PGLITE=true` (for embedded local PostgreSQL) or `DATABASE_URL` (for Neon/PostgreSQL), and set a private `JWT_SECRET` (at least 32 characters). Keep `.env` out of git.
+2. From `backend/`, run `npm ci`, optionally `npm run seed:admin`, then `npm run dev`.
+3. `GET http://localhost:4000/api/health` should return `{"status":"ok"}`. The health route does not call PostgreSQL.
 
 The first server start also creates the schema and the `demo` match. The admin seed command creates or promotes the account named by `ADMIN_EMAIL`. Public signup always creates a fan account and discards extra role fields.
 
@@ -40,4 +39,4 @@ Commentary currently uses a deterministic template fallback. Ask derives support
 - The match is intentionally fictional. There is no licensed real-time cricket source configured.
 - Commentary is template generated. Chat moderation uses a small local blocklist; it is not a complete abuse classifier.
 - Ask supports a fixed set of grounded questions, not general cricket knowledge.
-- Local Docker/PostgreSQL is required for API features beyond `/api/health`. Docker is not installed in every development environment.
+- PostgreSQL (`DATABASE_URL` with `USE_PGLITE=false`) or embedded PGlite (`USE_PGLITE=true`) is required for API features beyond `/api/health`.
